@@ -137,9 +137,10 @@ function barcode(g,text,x,y,w,h){
  const v=[104,...[...text].map(c=>c.charCodeAt(0)-32)];
  v.push(v.reduce((s,c,i)=>s+c*(i||1),0)%103,106);
  const seq=v.map(c=>C128[c]).join(""),total=[...seq].reduce((a,b)=>a+ +b,0),k=g.k;
- const mp=Math.max(1,Math.floor(Math.min(.45*k,w*k/total))); /* whole pixels per module: sharp edges, equal bars */
- let p=Math.round((x+(w-total*mp/k)/2)*k);const top=Math.round(y*k),ph=Math.round(h*k);
+ const bh=h-4.2,mp=Math.max(1,Math.floor(Math.min(.62*k,w*k/total))); /* whole pixels per module: sharp edges, equal bars */
+ let p=Math.round((x+(w-total*mp/k)/2)*k);const top=Math.round(y*k),ph=Math.round(bh*k);
  [...seq].forEach((n,i)=>{if(i%2===0)g.fillPx(p,top,n*mp,ph);p+=n*mp});
+ g.text(text,x+w/2,y+h-1.5,3.8,{arial:true,b:true});
 }
 
 /* One page only. Draw operations are built once, so every student gets identical positions. */
@@ -199,7 +200,7 @@ function header(ops,d){
   put(0,y,c1,h2,L("المادة","Subject"),3.6);
   put(c1,y,sub[0],h2,t.subject,3.5);
   put(c1+sub[0],y,sub[1],h2,L("الصف","Grade"),3.6);
-  put(c1+sub[0]+sub[1],y,sub[2],h2,t.grade,3.5);
+  put(c1+sub[0]+sub[1],y,sub[2],h2,st&&String(st.cls??"").trim()||t.grade,3.5);
   put(c1+c2,y,c3,h2,L("الفصل","Term"),3.6);
   put(c1+c2+c3,y,c4,h2,t.semester,3.5);
  });
@@ -223,8 +224,8 @@ function header(ops,d){
  const gridEnd=hasId?y+gridH:0;
  const nt=wrap(t.notes,w-5,2.7).slice(0,6),h=nt.length?6+nt.length*3.8+5.5:0;
  /* spare height goes around the barcode, not inside the instructions box */
- const spare=Math.max(0,gridEnd-y-(S.barcode?15:0)-h);
- if(S.barcode){const a=y+2.5+spare/2;push((g,st)=>{if(st)barcode(g,st.id,x+7,a,w-14,10)});y+=15+spare}
+ const spare=Math.max(0,gridEnd-y-(S.barcode?25:0)-h);
+ if(S.barcode){const a=y+2.5+spare/2;push((g,st)=>{if(st)barcode(g,st.id,x+7,a,w-14,20)});y+=25+spare}
  else y+=spare;
  const a=y;
  if(h)push(g=>{g.rect(x,a,w,h,null,.3);g.start(L("التعليمات","Instructions"),edge,a+3,2.9,B);
